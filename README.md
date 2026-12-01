@@ -1,6 +1,6 @@
 # BraDocumentValidation
 
-[![Build Status](https://travis-ci.com/bvicenzo/bra_document_validation.svg?branch=master)](https://travis-ci.com/bvicenzo/bra_document_validation)
+[![Ruby](https://github.com/bvicenzo/bra_document_validation/actions/workflows/main.yml/badge.svg)](https://github.com/bvicenzo/bra_document_validation/actions/workflows/main.yml)
 
 This gem allows to validate Brazilian documents, CPF and CNPJ, with format and digit verification.
 
