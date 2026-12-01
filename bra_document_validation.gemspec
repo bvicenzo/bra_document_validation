@@ -25,5 +25,5 @@ Gem::Specification.new do |spec|
   spec.require_paths = ['lib']
 
   spec.add_dependency 'activemodel', '>= 4.0'
-  spec.add_dependency 'bra_documents', '>= 1.1.0'
+  spec.add_dependency 'bra_documents', '>= 1.1.1'
 end
