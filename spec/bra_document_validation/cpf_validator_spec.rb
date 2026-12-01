@@ -264,7 +264,7 @@ RSpec.describe BraDocumentValidation::CPFValidator do
 
         context 'and the document has the formatted CPF format' do
           context 'but its verification digit is invalid' do
-            let(:document) { '111.111.111-11' }
+            let(:document) { '123.456.700-89' }
 
             it 'adds the custom message error' do
               cpf_validator.validate_each(record, :document, document)
