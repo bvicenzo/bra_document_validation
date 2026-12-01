@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 This project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [1.1.1](https://github.com/bvicenzo/bra_document_validation/compare/v1.1.0...v1.1.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* require bra_documents 1.1.1 to reject formatted CPFs with repeated digits ([#44](https://github.com/bvicenzo/bra_document_validation/pull/44)) ([097dc40](https://github.com/bvicenzo/bra_document_validation/commit/097dc4021d6e7e9adb9b231cab5ca69c4cd5b8e9))
+
 ## [1.1.0] - 2026-01-14
 
 ### Changed
