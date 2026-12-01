@@ -1,193 +1,286 @@
 # frozen_string_literal: true
 
-RSpec.describe BraDocumentValidation::CPFValidator, type: :validator do
+RSpec.describe BraDocumentValidation::CPFValidator do
   describe '#validate_each' do
-    let(:attribute) { :cpf }
-    let(:record) { double(:active_model, errors: errors) }
-    let(:errors) { double(:errros) }
+    let(:record) { DocumentHolder.new }
 
-    describe 'format validation' do
-      context 'when formated option is not informed' do
-        subject(:cpf_validator) { described_class.new(attributes: [attribute]) }
+    context 'when the formatted option is not informed' do
+      context 'and no custom message is given' do
+        subject(:cpf_validator) { described_class.new(attributes: [:document]) }
 
-        context 'but the cpf is formatted' do
-          let(:attr_value) { '123.456.700-88' }
+        context 'but the document matches no CPF format' do
+          let(:document) { '12345670088a' }
 
-          it 'appoints an invalid cpf format' do
-            expect(errors).to receive(:add).with(attribute, :invalid_format)
-            cpf_validator.validate_each(record, attribute, attr_value)
+          it 'adds an invalid format error' do
+            cpf_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
           end
         end
 
-        context 'but the cpf has an invalid raw format' do
-          let(:attr_value) { '12345670088a' }
+        context 'but the document has the formatted CPF format' do
+          let(:document) { '123.456.700-88' }
 
-          it 'appoints an invalid cpf format' do
-            expect(errors).to receive(:add).with(attribute, :invalid_format)
-            cpf_validator.validate_each(record, attribute, attr_value)
+          it 'adds an invalid format error' do
+            cpf_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
           end
         end
 
-        context 'and the cpf has a valid raw format' do
-          let(:attr_value) { '12345670088' }
+        context 'and the document has the raw CPF format' do
+          context 'but its verification digit is invalid' do
+            let(:document) { '12345670089' }
 
-          it 'accepts the number' do
-            expect(errors).to_not receive(:add)
-            cpf_validator.validate_each(record, attribute, attr_value)
+            it 'adds an invalid verification digit error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid_verification_digit }])
+            end
+          end
+
+          context 'and its verification digit is valid' do
+            let(:document) { '12345670088' }
+
+            it 'adds no error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors).to be_empty
+            end
           end
         end
       end
 
-      context 'when formatted option is informed' do
-        subject(:cpf_validator) { described_class.new(attributes: [attribute], formatted: formatted) }
+      context 'and a custom message is given' do
+        subject(:cpf_validator) { described_class.new(attributes: [:document], message: :invalid) }
 
-        context 'and formatted option is false' do
-          let(:formatted) { false }
+        context 'but the document matches no CPF format' do
+          let(:document) { '123456700885' }
 
-          context 'but the cpf is formatted' do
-            let(:attr_value) { '123.456.700-88' }
+          it 'adds the custom message error' do
+            cpf_validator.validate_each(record, :document, document)
 
-            it 'appoints an invalid cpf format' do
-              expect(errors).to receive(:add).with(attribute, :invalid_format)
-              cpf_validator.validate_each(record, attribute, attr_value)
-            end
-          end
-
-          context 'but the cpf has an invalid raw format' do
-            let(:attr_value) { '123456700889' }
-
-            it 'appoints an invalid cpf format' do
-              expect(errors).to receive(:add).with(attribute, :invalid_format)
-              cpf_validator.validate_each(record, attribute, attr_value)
-            end
-          end
-
-          context 'and the cpf has a valid raw format' do
-            let(:attr_value) { '12345670088' }
-
-            it 'accepts the number' do
-              expect(errors).to_not receive(:add)
-              cpf_validator.validate_each(record, attribute, attr_value)
-            end
+            expect(record.errors.details).to eq(document: [{ error: :invalid }])
           end
         end
 
-        context 'and formatted option is true' do
-          let(:formatted) { true }
+        context 'but the document has the formatted CPF format' do
+          let(:document) { '123.456.700-88' }
 
-          context 'but the cpf has a valid raw format' do
-            let(:attr_value) { '12345670088' }
+          it 'adds the custom message error' do
+            cpf_validator.validate_each(record, :document, document)
 
-            it 'appoints an invalid cpf format' do
-              expect(errors).to receive(:add).with(attribute, :invalid_format)
-              cpf_validator.validate_each(record, attribute, attr_value)
+            expect(record.errors.details).to eq(document: [{ error: :invalid }])
+          end
+        end
+
+        context 'and the document has the raw CPF format' do
+          context 'but its verification digit is invalid' do
+            let(:document) { '12345670089' }
+
+            it 'adds the custom message error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
             end
           end
 
-          context 'but the cpf has an invalid formatted format' do
-            let(:attr_value) { '123.4567.008-8' }
+          context 'and its verification digit is valid' do
+            let(:document) { '12345670088' }
 
-            it 'appoints an invalid cpf format' do
-              expect(errors).to receive(:add).with(attribute, :invalid_format)
-              cpf_validator.validate_each(record, attribute, attr_value)
-            end
-          end
+            it 'adds no error' do
+              cpf_validator.validate_each(record, :document, document)
 
-          context 'and the cpf is formatted' do
-            let(:attr_value) { '123.456.700-88' }
-
-            it 'accepts the number' do
-              expect(errors).to_not receive(:add)
-              cpf_validator.validate_each(record, attribute, attr_value)
+              expect(record.errors).to be_empty
             end
           end
         end
       end
     end
 
-    describe 'verifying digit validation' do
-      subject(:cpf_validator) { described_class.new(attributes: [attribute], formatted: true) }
+    context 'when the formatted option is false' do
+      context 'and no custom message is given' do
+        subject(:cpf_validator) { described_class.new(attributes: [:document], formatted: false) }
 
-      context 'when all digits are the same one' do
-        let(:attr_value) { BraDocuments::Formatter.format(Array.new(11, rand(10)).join, as: :cpf) }
+        context 'but the document matches no CPF format' do
+          let(:document) { '123456700889' }
 
-        it 'appoints an invalid verification digit' do
-          expect(errors).to receive(:add).with(attribute, :invalid_verification_digit)
-          cpf_validator.validate_each(record, attribute, attr_value)
+          it 'adds an invalid format error' do
+            cpf_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+          end
+        end
+
+        context 'but the document has the formatted CPF format' do
+          let(:document) { '123.456.700-88' }
+
+          it 'adds an invalid format error' do
+            cpf_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+          end
+        end
+
+        context 'and the document has the raw CPF format' do
+          context 'but its verification digit is invalid' do
+            let(:document) { '12345670089' }
+
+            it 'adds an invalid verification digit error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid_verification_digit }])
+            end
+          end
+
+          context 'and its verification digit is valid' do
+            let(:document) { '12345670088' }
+
+            it 'adds no error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors).to be_empty
+            end
+          end
         end
       end
 
-      context 'when the first verification number is not valid' do
-        let(:attr_value) { '123.456.700-98' }
+      context 'and a custom message is given' do
+        subject(:cpf_validator) { described_class.new(attributes: [:document], formatted: false, message: :invalid) }
 
-        it 'appoints an invalid verification digit' do
-          expect(errors).to receive(:add).with(attribute, :invalid_verification_digit)
-          cpf_validator.validate_each(record, attribute, attr_value)
+        context 'but the document matches no CPF format' do
+          let(:document) { '12345670088a' }
+
+          it 'adds the custom message error' do
+            cpf_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid }])
+          end
         end
-      end
 
-      context 'when the second verification number is not valid' do
-        let(:attr_value) { '123.456.700-89' }
+        context 'but the document has the formatted CPF format' do
+          let(:document) { '123.456.700-89' }
 
-        it 'appoints an invalid verification digit' do
-          expect(errors).to receive(:add).with(attribute, :invalid_verification_digit)
-          cpf_validator.validate_each(record, attribute, attr_value)
+          it 'adds the custom message error' do
+            cpf_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid }])
+          end
         end
-      end
 
-      context 'when it is a verified number' do
-        let(:attr_value) { '123.456.700-88' }
+        context 'and the document has the raw CPF format' do
+          context 'but its verification digit is invalid' do
+            let(:document) { '12345670098' }
 
-        it 'accepts the number' do
-          expect(errors).to_not receive(:add)
-          cpf_validator.validate_each(record, attribute, attr_value)
+            it 'adds the custom message error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
+            end
+          end
+
+          context 'and its verification digit is valid' do
+            let(:document) { '12345670088' }
+
+            it 'adds no error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors).to be_empty
+            end
+          end
         end
       end
     end
 
-    describe 'messaging' do
-      context 'when message is not given' do
-        subject(:cnpj_validator) { described_class.new(attributes: [attribute]) }
+    context 'when the formatted option is true' do
+      context 'and no custom message is given' do
+        subject(:cpf_validator) { described_class.new(attributes: [:document], formatted: true) }
 
-        context 'and document has an invalid format' do
-          let(:attr_value) { '123456700885' }
+        context 'but the document matches no CPF format' do
+          let(:document) { '123.4567.008-8' }
 
-          it 'points an invalid format message' do
-            expect(errors).to receive(:add).with(attribute, :invalid_format)
-            cnpj_validator.validate_each(record, attribute, attr_value)
+          it 'adds an invalid format error' do
+            cpf_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
           end
         end
 
-        context 'and document has an invalid verification diigit' do
-          let(:attr_value) { '12345670089' }
+        context 'but the document has the raw CPF format' do
+          let(:document) { '12345670088' }
 
-          it 'points an invalid verification digit message' do
+          it 'adds an invalid format error' do
+            cpf_validator.validate_each(record, :document, document)
 
-            expect(errors).to receive(:add).with(attribute, :invalid_verification_digit)
-            cnpj_validator.validate_each(record, attribute, attr_value)
+            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+          end
+        end
+
+        context 'and the document has the formatted CPF format' do
+          context 'but its verification digit is invalid' do
+            let(:document) { '123.456.700-98' }
+
+            it 'adds an invalid verification digit error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid_verification_digit }])
+            end
+          end
+
+          context 'and its verification digit is valid' do
+            let(:document) { '123.456.700-88' }
+
+            it 'adds no error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors).to be_empty
+            end
           end
         end
       end
 
-      context 'when message is given' do
-        subject(:cnpj_validator) { described_class.new(attributes: [attribute], message: :invalid) }
+      context 'and a custom message is given' do
+        subject(:cpf_validator) { described_class.new(attributes: [:document], formatted: true, message: :invalid) }
 
-        context 'and document has an invalid format' do
-          let(:attr_value) { '12345670089' }
+        context 'but the document matches no CPF format' do
+          let(:document) { '123.4567.008-8' }
 
-          it 'points the custom message' do
-            expect(errors).to receive(:add).with(attribute, :invalid)
-            cnpj_validator.validate_each(record, attribute, attr_value)
+          it 'adds the custom message error' do
+            cpf_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid }])
           end
         end
 
-        context 'and document has an invalid verification diigit' do
-          let(:attr_value) { '32648824000164' }
+        context 'but the document has the raw CPF format' do
+          let(:document) { '12345670089' }
 
-          it 'points the custom message' do
+          it 'adds the custom message error' do
+            cpf_validator.validate_each(record, :document, document)
 
-            expect(errors).to receive(:add).with(attribute, :invalid)
-            cnpj_validator.validate_each(record, attribute, attr_value)
+            expect(record.errors.details).to eq(document: [{ error: :invalid }])
+          end
+        end
+
+        context 'and the document has the formatted CPF format' do
+          context 'but its verification digit is invalid' do
+            let(:document) { '111.111.111-11' }
+
+            it 'adds the custom message error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
+            end
+          end
+
+          context 'and its verification digit is valid' do
+            let(:document) { '123.456.700-88' }
+
+            it 'adds no error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors).to be_empty
+            end
           end
         end
       end

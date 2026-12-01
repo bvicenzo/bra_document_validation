@@ -1,193 +1,286 @@
 # frozen_string_literal: true
 
-RSpec.describe BraDocumentValidation::CNPJValidator, type: :validator do
+RSpec.describe BraDocumentValidation::CNPJValidator do
   describe '#validate_each' do
-    let(:attribute) { :cnpj }
-    let(:record) { double(:active_model, errors: errors) }
-    let(:errors) { double(:errros) }
+    let(:record) { DocumentHolder.new }
 
-    describe 'format validation' do
-      context 'when formated option is not informed' do
-        subject(:cnpj_validator) { described_class.new(attributes: [attribute]) }
+    context 'when the formatted option is not informed' do
+      context 'and no custom message is given' do
+        subject(:cnpj_validator) { described_class.new(attributes: [:document]) }
 
-        context 'but the cnpj is formatted' do
-          let(:attr_value) { '32.648.82A/0001-59' }
+        context 'but the document matches no CNPJ format' do
+          let(:document) { '32648824000169a' }
 
-          it 'appoints an invalid CNPJ format' do
-            expect(errors).to receive(:add).with(attribute, :invalid_format)
-            cnpj_validator.validate_each(record, attribute, attr_value)
+          it 'adds an invalid format error' do
+            cnpj_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
           end
         end
 
-        context 'but the cnpj has an invalid raw format' do
-          let(:attr_value) { 'C26488240001690' }
+        context 'but the document has the formatted CNPJ format' do
+          let(:document) { '32.648.82C/0001-59' }
 
-          it 'appoints an invalid CNPJ format' do
-            expect(errors).to receive(:add).with(attribute, :invalid_format)
-            cnpj_validator.validate_each(record, attribute, attr_value)
+          it 'adds an invalid format error' do
+            cnpj_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
           end
         end
 
-        context 'and the cnpj has a valid raw format' do
-          let(:attr_value) { 'W1AAMCAD000189' }
+        context 'and the document has the raw CNPJ format' do
+          context 'but its verification digit is invalid' do
+            let(:document) { '32648824000164' }
 
-          it 'accepts the number' do
-            expect(errors).to_not receive(:add)
-            cnpj_validator.validate_each(record, attribute, attr_value)
+            it 'adds an invalid verification digit error' do
+              cnpj_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid_verification_digit }])
+            end
+          end
+
+          context 'and its verification digit is valid' do
+            let(:document) { 'W1AAMCAD000189' }
+
+            it 'adds no error' do
+              cnpj_validator.validate_each(record, :document, document)
+
+              expect(record.errors).to be_empty
+            end
           end
         end
       end
 
-      context 'when formatted option is informed' do
-        subject(:cnpj_validator) { described_class.new(attributes: [attribute], formatted: formatted) }
+      context 'and a custom message is given' do
+        subject(:cnpj_validator) { described_class.new(attributes: [:document], message: :invalid) }
 
-        context 'and formatted option is false' do
-          let(:formatted) { false }
+        context 'but the document matches no CNPJ format' do
+          let(:document) { '32648824000169a' }
 
-          context 'but the cnpj is formatted' do
-            let(:attr_value) { '32.648.82C/0001-59' }
+          it 'adds the custom message error' do
+            cnpj_validator.validate_each(record, :document, document)
 
-            it 'appoints an invalid CNPJ format' do
-              expect(errors).to receive(:add).with(attribute, :invalid_format)
-              cnpj_validator.validate_each(record, attribute, attr_value)
-            end
-          end
-
-          context 'but the cnpj has an invalid raw format' do
-            let(:attr_value) { 'C26488240001690' }
-
-            it 'appoints an invalid CNPJ format' do
-              expect(errors).to receive(:add).with(attribute, :invalid_format)
-              cnpj_validator.validate_each(record, attribute, attr_value)
-            end
-          end
-
-          context 'and the cnpj has a valid raw format' do
-            let(:attr_value) { 'W1AAMCAD000189' }
-
-            it 'accepts the number' do
-              expect(errors).to_not receive(:add)
-              cnpj_validator.validate_each(record, attribute, attr_value)
-            end
+            expect(record.errors.details).to eq(document: [{ error: :invalid }])
           end
         end
 
-        context 'and formatted option is true' do
-          let(:formatted) { true }
+        context 'but the document has the formatted CNPJ format' do
+          let(:document) { '32.648.824/0001-69' }
 
-          context 'but the cnpj has a valid raw format' do
-            let(:attr_value) { 'C2648824000169' }
+          it 'adds the custom message error' do
+            cnpj_validator.validate_each(record, :document, document)
 
-            it 'appoints an invalid CNPJ format' do
-              expect(errors).to receive(:add).with(attribute, :invalid_format)
-              cnpj_validator.validate_each(record, attribute, attr_value)
+            expect(record.errors.details).to eq(document: [{ error: :invalid }])
+          end
+        end
+
+        context 'and the document has the raw CNPJ format' do
+          context 'but its verification digit is invalid' do
+            let(:document) { '32648824000164' }
+
+            it 'adds the custom message error' do
+              cnpj_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
             end
           end
 
-          context 'but the cnpj has an invalid formatted format' do
-            let(:attr_value) { 'C26488240001690' }
+          context 'and its verification digit is valid' do
+            let(:document) { '32648824000169' }
 
-            it 'appoints an invalid CNPJ format' do
-              expect(errors).to receive(:add).with(attribute, :invalid_format)
-              cnpj_validator.validate_each(record, attribute, attr_value)
-            end
-          end
+            it 'adds no error' do
+              cnpj_validator.validate_each(record, :document, document)
 
-          context 'and the cnpj is formatted' do
-            let(:attr_value) { 'DT.XYZ.Z5X/0001-40' }
-
-            it 'accepts the number' do
-              expect(errors).to_not receive(:add)
-              cnpj_validator.validate_each(record, attribute, attr_value)
+              expect(record.errors).to be_empty
             end
           end
         end
       end
     end
 
-    describe 'verifying digit validation' do
-      subject(:cnpj_validator) { described_class.new(attributes: [attribute], formatted: true) }
+    context 'when the formatted option is false' do
+      context 'and no custom message is given' do
+        subject(:cnpj_validator) { described_class.new(attributes: [:document], formatted: false) }
 
-      context 'when all digits are the same one' do
-        let(:attr_value) { BraDocuments::Formatter.format(Array.new(14, rand(10)).join, as: :cnpj) }
+        context 'but the document matches no CNPJ format' do
+          let(:document) { 'C26488240001690' }
 
-        it 'appoints an invalid verification digit' do
-          expect(errors).to receive(:add).with(attribute, :invalid_format)
-          cnpj_validator.validate_each(record, attribute, attr_value)
+          it 'adds an invalid format error' do
+            cnpj_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+          end
+        end
+
+        context 'but the document has the formatted CNPJ format' do
+          let(:document) { '32.648.82C/0001-59' }
+
+          it 'adds an invalid format error' do
+            cnpj_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+          end
+        end
+
+        context 'and the document has the raw CNPJ format' do
+          context 'but its verification digit is invalid' do
+            let(:document) { 'C2648824000169' }
+
+            it 'adds an invalid verification digit error' do
+              cnpj_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid_verification_digit }])
+            end
+          end
+
+          context 'and its verification digit is valid' do
+            let(:document) { 'W1AAMCAD000189' }
+
+            it 'adds no error' do
+              cnpj_validator.validate_each(record, :document, document)
+
+              expect(record.errors).to be_empty
+            end
+          end
         end
       end
 
-      context 'when the first verification number is not valid' do
-        let(:attr_value) { '32.648.824/0001-59' }
+      context 'and a custom message is given' do
+        subject(:cnpj_validator) { described_class.new(attributes: [:document], formatted: false, message: :invalid) }
 
-        it 'appoints an invalid verification digit' do
-          expect(errors).to receive(:add).with(attribute, :invalid_verification_digit)
-          cnpj_validator.validate_each(record, attribute, attr_value)
+        context 'but the document matches no CNPJ format' do
+          let(:document) { 'C26488240001690' }
+
+          it 'adds the custom message error' do
+            cnpj_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid }])
+          end
         end
-      end
 
-      context 'when the second verification number is not valid' do
-        let(:attr_value) { '32.648.824/0001-64' }
+        context 'but the document has the formatted CNPJ format' do
+          let(:document) { '32.648.824/0001-69' }
 
-        it 'appoints an invalid verification digit' do
-          expect(errors).to receive(:add).with(attribute, :invalid_verification_digit)
-          cnpj_validator.validate_each(record, attribute, attr_value)
+          it 'adds the custom message error' do
+            cnpj_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid }])
+          end
         end
-      end
 
-      context 'when it is a verified number' do
-        let(:attr_value) { '32.648.824/0001-69' }
+        context 'and the document has the raw CNPJ format' do
+          context 'but its verification digit is invalid' do
+            let(:document) { '32648824000159' }
 
-        it 'accepts the number' do
-          expect(errors).to_not receive(:add)
-          cnpj_validator.validate_each(record, attribute, attr_value)
+            it 'adds the custom message error' do
+              cnpj_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
+            end
+          end
+
+          context 'and its verification digit is valid' do
+            let(:document) { '32648824000169' }
+
+            it 'adds no error' do
+              cnpj_validator.validate_each(record, :document, document)
+
+              expect(record.errors).to be_empty
+            end
+          end
         end
       end
     end
 
-    describe 'messaging' do
-      context 'when message is not given' do
-        subject(:cnpj_validator) { described_class.new(attributes: [attribute]) }
+    context 'when the formatted option is true' do
+      context 'and no custom message is given' do
+        subject(:cnpj_validator) { described_class.new(attributes: [:document], formatted: true) }
 
-        context 'and document has an invalid format' do
-          let(:attr_value) { '32648824000169a' }
+        context 'but the document matches no CNPJ format' do
+          let(:document) { 'C26488240001690' }
 
-          it 'points an invalid format message' do
-            expect(errors).to receive(:add).with(attribute, :invalid_format)
-            cnpj_validator.validate_each(record, attribute, attr_value)
+          it 'adds an invalid format error' do
+            cnpj_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
           end
         end
 
-        context 'and document has an invalid verification diigit' do
-          let(:attr_value) { '32648824000164' }
+        context 'but the document has the raw CNPJ format' do
+          let(:document) { 'C2648824000169' }
 
-          it 'points an invalid verification digit message' do
+          it 'adds an invalid format error' do
+            cnpj_validator.validate_each(record, :document, document)
 
-            expect(errors).to receive(:add).with(attribute, :invalid_verification_digit)
-            cnpj_validator.validate_each(record, attribute, attr_value)
+            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+          end
+        end
+
+        context 'and the document has the formatted CNPJ format' do
+          context 'but its verification digit is invalid' do
+            let(:document) { '32.648.824/0001-59' }
+
+            it 'adds an invalid verification digit error' do
+              cnpj_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid_verification_digit }])
+            end
+          end
+
+          context 'and its verification digit is valid' do
+            let(:document) { 'DT.XYZ.Z5X/0001-40' }
+
+            it 'adds no error' do
+              cnpj_validator.validate_each(record, :document, document)
+
+              expect(record.errors).to be_empty
+            end
           end
         end
       end
 
-      context 'when message is given' do
-        subject(:cnpj_validator) { described_class.new(attributes: [attribute], message: :invalid) }
+      context 'and a custom message is given' do
+        subject(:cnpj_validator) { described_class.new(attributes: [:document], formatted: true, message: :invalid) }
 
-        context 'and document has an invalid format' do
-          let(:attr_value) { '32648824000169a' }
+        context 'but the document matches no CNPJ format' do
+          let(:document) { '11.111.111/1111-11' }
 
-          it 'points the custom message' do
-            expect(errors).to receive(:add).with(attribute, :invalid)
-            cnpj_validator.validate_each(record, attribute, attr_value)
+          it 'adds the custom message error' do
+            cnpj_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid }])
           end
         end
 
-        context 'and document has an invalid verification diigit' do
-          let(:attr_value) { '32648824000164' }
+        context 'but the document has the raw CNPJ format' do
+          let(:document) { 'W1AAMCAD000189' }
 
-          it 'points the custom message' do
+          it 'adds the custom message error' do
+            cnpj_validator.validate_each(record, :document, document)
 
-            expect(errors).to receive(:add).with(attribute, :invalid)
-            cnpj_validator.validate_each(record, attribute, attr_value)
+            expect(record.errors.details).to eq(document: [{ error: :invalid }])
+          end
+        end
+
+        context 'and the document has the formatted CNPJ format' do
+          context 'but its verification digit is invalid' do
+            let(:document) { '32.648.824/0001-64' }
+
+            it 'adds the custom message error' do
+              cnpj_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
+            end
+          end
+
+          context 'and its verification digit is valid' do
+            let(:document) { '32.648.824/0001-69' }
+
+            it 'adds no error' do
+              cnpj_validator.validate_each(record, :document, document)
+
+              expect(record.errors).to be_empty
+            end
           end
         end
       end
