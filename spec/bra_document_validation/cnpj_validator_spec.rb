@@ -32,7 +32,7 @@ RSpec.describe BraDocumentValidation::CNPJValidator, type: :validator do
           let(:attr_value) { 'W1AAMCAD000189' }
 
           it 'accepts the number' do
-            expect(errors).to_not receive(:add)
+            expect(errors).not_to receive(:add)
             cnpj_validator.validate_each(record, attribute, attr_value)
           end
         end
@@ -66,7 +66,7 @@ RSpec.describe BraDocumentValidation::CNPJValidator, type: :validator do
             let(:attr_value) { 'W1AAMCAD000189' }
 
             it 'accepts the number' do
-              expect(errors).to_not receive(:add)
+              expect(errors).not_to receive(:add)
               cnpj_validator.validate_each(record, attribute, attr_value)
             end
           end
@@ -97,7 +97,7 @@ RSpec.describe BraDocumentValidation::CNPJValidator, type: :validator do
             let(:attr_value) { 'DT.XYZ.Z5X/0001-40' }
 
             it 'accepts the number' do
-              expect(errors).to_not receive(:add)
+              expect(errors).not_to receive(:add)
               cnpj_validator.validate_each(record, attribute, attr_value)
             end
           end
@@ -139,7 +139,7 @@ RSpec.describe BraDocumentValidation::CNPJValidator, type: :validator do
         let(:attr_value) { '32.648.824/0001-69' }
 
         it 'accepts the number' do
-          expect(errors).to_not receive(:add)
+          expect(errors).not_to receive(:add)
           cnpj_validator.validate_each(record, attribute, attr_value)
         end
       end
@@ -162,7 +162,6 @@ RSpec.describe BraDocumentValidation::CNPJValidator, type: :validator do
           let(:attr_value) { '32648824000164' }
 
           it 'points an invalid verification digit message' do
-
             expect(errors).to receive(:add).with(attribute, :invalid_verification_digit)
             cnpj_validator.validate_each(record, attribute, attr_value)
           end
@@ -185,7 +184,6 @@ RSpec.describe BraDocumentValidation::CNPJValidator, type: :validator do
           let(:attr_value) { '32648824000164' }
 
           it 'points the custom message' do
-
             expect(errors).to receive(:add).with(attribute, :invalid)
             cnpj_validator.validate_each(record, attribute, attr_value)
           end
