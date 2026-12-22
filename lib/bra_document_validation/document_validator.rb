@@ -42,7 +42,7 @@ module BraDocumentValidation
     end
 
     def error_message(default_message)
-      options.fetch(:message, default_message)
+      options[:message] || default_message
     end
   end
 end
