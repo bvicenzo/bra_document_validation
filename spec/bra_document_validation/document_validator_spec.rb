@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe BraDocumentValidation::DocumentValidator do
-  describe '.new' do
+  describe '#initialize' do
     context 'when the validator does not declare its document kinds' do
       subject(:validator_class) { described_class }
 
