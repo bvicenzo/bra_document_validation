@@ -2,10 +2,21 @@
 
 module BraDocumentValidation
   # Base of the document validators. It owns the `formatted:` and `message:` options; a subclass only declares, in
-  # `document_kinds`, which kinds of document it accepts.
+  # `document_kinds`, which kinds of document it accepts. A wrong declaration raises when the validator is built, so it
+  # shows up as soon as a class calls `validates`, whatever documents come later.
   class DocumentValidator < ActiveModel::EachValidator
     GENERATORS = { cpf: BraDocuments::CPFGenerator, cnpj: BraDocuments::CNPJGenerator }.freeze
     private_constant :GENERATORS
+
+    def check_validity!
+      raise ArgumentError, "#{self.class} must declare at least one document kind." if document_kinds.blank?
+
+      unknown_kinds = document_kinds - GENERATORS.keys
+      return if unknown_kinds.empty?
+
+      unknown, known = [unknown_kinds, GENERATORS.keys].map { |kinds| kinds.join(', ') }
+      raise ArgumentError, "#{self.class} declares unknown document kinds: #{unknown}. Known kinds: #{known}."
+    end
 
     def validate_each(record, attribute, value)
       document = value.to_s
