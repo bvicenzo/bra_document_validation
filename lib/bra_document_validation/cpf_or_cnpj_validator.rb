@@ -2,22 +2,22 @@
 
 module BraDocumentValidation
   class CPFOrCNPJValidator < ActiveModel::EachValidator
-    def validate_each(record, attribute, value)
-      return record.errors.add(attribute, error_message(:invalid_format)) unless valid_format?(value)
+    GENERATORS = { cpf: BraDocuments::CPFGenerator, cnpj: BraDocuments::CNPJGenerator }.freeze
+    private_constant :GENERATORS
 
-      record.errors.add(attribute, error_message(:invalid_verification_digit)) unless valid_verification_digit?(value)
+    def validate_each(record, attribute, value)
+      document = value.to_s
+      kind = detect_kind(document)
+      return record.errors.add(attribute, error_message(:invalid_format)) unless kind
+      return if GENERATORS[kind].valid_verification_digit?(document:)
+
+      record.errors.add(attribute, error_message(:invalid_verification_digit))
     end
 
     private
 
-    def valid_format?(document)
-      BraDocuments::Matcher.match?(document.to_s, kind: :cpf, mode: document_format) ||
-        BraDocuments::Matcher.match?(document.to_s, kind: :cnpj, mode: document_format)
-    end
-
-    def valid_verification_digit?(document)
-      BraDocuments::CPFGenerator.valid_verification_digit?(document: document.to_s) ||
-        BraDocuments::CNPJGenerator.valid_verification_digit?(document: document.to_s)
+    def detect_kind(document)
+      GENERATORS.keys.find { |kind| BraDocuments::Matcher.match?(document, kind:, mode: document_format) }
     end
 
     def document_format
