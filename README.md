@@ -32,15 +32,8 @@ validates :document_number, 'bra_document_validation/cnpj': true
 validates :document_number, 'bra_document_validation/cpf_or_cnpj': true
 ```
 
-You might need add CPF and CNPJ acronyms to inflactions.
-
-```rb
-# config/initializers/inflections.rb
-ActiveSupport::Inflector.inflections do |inflect|
-    inflect.acronym 'CPF'
-    inflect.acronym 'CNPJ'
-end
-```
+No inflection setup is needed: the validators are found whether or not your application configures the `CPF` and `CNPJ`
+acronyms.
 
 # Format
 
@@ -53,6 +46,8 @@ validates :document_number, 'bra_document_validation/cnpj': { formatted: false }
 validates :document_number, 'bra_document_validation/cpf_or_cnpj': { formatted: false }
 ```
 
+Any truthy value selects the formatted mode, not only `true`: `formatted: 'no'` expects a formatted document too.
+
 # Messaging
 
 When the document format does not match `invalid_format` message is added to the errors on field.
@@ -64,6 +59,8 @@ validates :document_number, 'bra_document_validation/cpf': { message: :invalid }
 validates :document_number, 'bra_document_validation/cnpj': { message: 'A custom message' }
 validates :document_number, 'bra_document_validation/cpf_or_cnpj': { message: :invalid }
 ```
+
+With `message: nil`, or `message: false`, the default messages are kept.
 
 ## Development
 
