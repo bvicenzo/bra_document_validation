@@ -9,7 +9,7 @@ This gem allows to validate Brazilian documents, CPF and CNPJ, with format and d
 Add this line to your application's Gemfile:
 
 ```ruby
-gem 'bra_document_validation', '~> 1.1'
+gem 'bra_document_validation', '~> 1.2'
 ```
 
 And then execute:
