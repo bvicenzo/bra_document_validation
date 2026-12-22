@@ -3,7 +3,7 @@
 RSpec.describe BraDocumentValidation::DocumentValidator do
   describe '.new' do
     context 'when the validator does not declare its document kinds' do
-      let(:validator_class) { described_class }
+      subject(:validator_class) { described_class }
 
       it 'raises NotImplementedError naming the validator' do
         expect { validator_class.new(attributes: [:document]) }
@@ -13,7 +13,7 @@ RSpec.describe BraDocumentValidation::DocumentValidator do
 
     context 'when the validator declares its document kinds' do
       context 'but the declaration is nil' do
-        let(:validator_class) { Class.new(described_class) { define_method(:document_kinds) { nil } } }
+        subject(:validator_class) { Class.new(described_class) { define_method(:document_kinds) { nil } } }
 
         it 'raises ArgumentError asking for a kind' do
           expect { validator_class.new(attributes: [:document]) }
@@ -23,7 +23,7 @@ RSpec.describe BraDocumentValidation::DocumentValidator do
 
       context 'and the declaration is a list' do
         context 'but it is empty' do
-          let(:validator_class) { Class.new(described_class) { define_method(:document_kinds) { [] } } }
+          subject(:validator_class) { Class.new(described_class) { define_method(:document_kinds) { [] } } }
 
           it 'raises ArgumentError asking for a kind' do
             expect { validator_class.new(attributes: [:document]) }
@@ -33,7 +33,7 @@ RSpec.describe BraDocumentValidation::DocumentValidator do
 
         context 'and it has kinds' do
           context 'but none of them is known' do
-            let(:validator_class) { Class.new(described_class) { define_method(:document_kinds) { %i[rg cnh] } } }
+            subject(:validator_class) { Class.new(described_class) { define_method(:document_kinds) { %i[rg cnh] } } }
 
             it 'raises ArgumentError naming the unknown kinds' do
               expect { validator_class.new(attributes: [:document]) }
@@ -42,7 +42,7 @@ RSpec.describe BraDocumentValidation::DocumentValidator do
           end
 
           context 'but only some of them are known' do
-            let(:validator_class) { Class.new(described_class) { define_method(:document_kinds) { %i[cpf rg] } } }
+            subject(:validator_class) { Class.new(described_class) { define_method(:document_kinds) { %i[cpf rg] } } }
 
             it 'raises ArgumentError naming only the unknown kinds' do
               expect { validator_class.new(attributes: [:document]) }
@@ -51,7 +51,7 @@ RSpec.describe BraDocumentValidation::DocumentValidator do
           end
 
           context 'and all of them are known' do
-            let(:validator_class) { Class.new(described_class) { define_method(:document_kinds) { %i[cpf cnpj] } } }
+            subject(:validator_class) { Class.new(described_class) { define_method(:document_kinds) { %i[cpf cnpj] } } }
 
             it 'builds the validator' do
               expect(validator_class.new(attributes: [:document])).to be_a(described_class)

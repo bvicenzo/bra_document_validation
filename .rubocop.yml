@@ -4,3 +4,9 @@ inherit_gem:
 plugins:
   - rubocop-performance
   - rubocop-rake
+
+# In `describe '.new'` the subject is the class being built, and an anonymous one comes from `Class.new(described_class)`.
+# The cop only reads the method name, so it takes that `new` for the one under test.
+Vicenzo/RSpec/SubjectIsMethodResult:
+  AllowedMethods:
+    - new
