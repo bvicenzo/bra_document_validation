@@ -8,8 +8,8 @@ RSpec.describe BraDocumentValidation::CPFValidator do
       context 'and no custom message is given' do
         subject(:cpf_validator) { described_class.new(attributes: [:document]) }
 
-        context 'but the document matches no CPF format' do
-          let(:document) { '12345670088a' }
+        context 'but the document is nil' do
+          let(:document) { nil }
 
           it 'adds an invalid format error' do
             cpf_validator.validate_each(record, :document, document)
@@ -18,34 +18,68 @@ RSpec.describe BraDocumentValidation::CPFValidator do
           end
         end
 
-        context 'but the document has the formatted CPF format' do
-          let(:document) { '123.456.700-88' }
+        context 'and the document is informed' do
+          context 'but it matches no CPF or CNPJ format' do
+            let(:document) { '12345670088a' }
 
-          it 'adds an invalid format error' do
-            cpf_validator.validate_each(record, :document, document)
-
-            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
-          end
-        end
-
-        context 'and the document has the raw CPF format' do
-          context 'but its verification digit is invalid' do
-            let(:document) { '12345670089' }
-
-            it 'adds an invalid verification digit error' do
+            it 'adds an invalid format error' do
               cpf_validator.validate_each(record, :document, document)
 
-              expect(record.errors.details).to eq(document: [{ error: :invalid_verification_digit }])
+              expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
             end
           end
 
-          context 'and its verification digit is valid' do
-            let(:document) { '12345670088' }
+          context 'but it has the formatted CPF format' do
+            let(:document) { '123.456.700-88' }
 
-            it 'adds no error' do
+            it 'adds an invalid format error' do
               cpf_validator.validate_each(record, :document, document)
 
-              expect(record.errors).to be_empty
+              expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+            end
+          end
+
+          context 'but it has the raw CNPJ format' do
+            let(:document) { '32648824000169' }
+
+            it 'adds an invalid format error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+            end
+          end
+
+          context 'and it has the raw CPF format' do
+            context 'but its verification digit is invalid' do
+              let(:document) { '12345670089' }
+
+              it 'adds an invalid verification digit error' do
+                cpf_validator.validate_each(record, :document, document)
+
+                expect(record.errors.details).to eq(document: [{ error: :invalid_verification_digit }])
+              end
+            end
+
+            context 'and its verification digit is valid' do
+              context 'and it is a String' do
+                let(:document) { '12345670088' }
+
+                it 'adds no error' do
+                  cpf_validator.validate_each(record, :document, document)
+
+                  expect(record.errors).to be_empty
+                end
+              end
+
+              context 'and it is an Integer' do
+                let(:document) { 12_345_670_088 }
+
+                it 'adds no error' do
+                  cpf_validator.validate_each(record, :document, document)
+
+                  expect(record.errors).to be_empty
+                end
+              end
             end
           end
         end
@@ -54,8 +88,8 @@ RSpec.describe BraDocumentValidation::CPFValidator do
       context 'and a custom message is given' do
         subject(:cpf_validator) { described_class.new(attributes: [:document], message: :invalid) }
 
-        context 'but the document matches no CPF format' do
-          let(:document) { '123456700885' }
+        context 'but the document is nil' do
+          let(:document) { nil }
 
           it 'adds the custom message error' do
             cpf_validator.validate_each(record, :document, document)
@@ -64,19 +98,9 @@ RSpec.describe BraDocumentValidation::CPFValidator do
           end
         end
 
-        context 'but the document has the formatted CPF format' do
-          let(:document) { '123.456.700-88' }
-
-          it 'adds the custom message error' do
-            cpf_validator.validate_each(record, :document, document)
-
-            expect(record.errors.details).to eq(document: [{ error: :invalid }])
-          end
-        end
-
-        context 'and the document has the raw CPF format' do
-          context 'but its verification digit is invalid' do
-            let(:document) { '12345670089' }
+        context 'and the document is informed' do
+          context 'but it matches no CPF or CNPJ format' do
+            let(:document) { '12345670088a' }
 
             it 'adds the custom message error' do
               cpf_validator.validate_each(record, :document, document)
@@ -85,13 +109,57 @@ RSpec.describe BraDocumentValidation::CPFValidator do
             end
           end
 
-          context 'and its verification digit is valid' do
-            let(:document) { '12345670088' }
+          context 'but it has the formatted CPF format' do
+            let(:document) { '123.456.700-88' }
 
-            it 'adds no error' do
+            it 'adds the custom message error' do
               cpf_validator.validate_each(record, :document, document)
 
-              expect(record.errors).to be_empty
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
+            end
+          end
+
+          context 'but it has the raw CNPJ format' do
+            let(:document) { '32648824000169' }
+
+            it 'adds the custom message error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
+            end
+          end
+
+          context 'and it has the raw CPF format' do
+            context 'but its verification digit is invalid' do
+              let(:document) { '12345670089' }
+
+              it 'adds the custom message error' do
+                cpf_validator.validate_each(record, :document, document)
+
+                expect(record.errors.details).to eq(document: [{ error: :invalid }])
+              end
+            end
+
+            context 'and its verification digit is valid' do
+              context 'and it is a String' do
+                let(:document) { '12345670088' }
+
+                it 'adds no error' do
+                  cpf_validator.validate_each(record, :document, document)
+
+                  expect(record.errors).to be_empty
+                end
+              end
+
+              context 'and it is an Integer' do
+                let(:document) { 12_345_670_088 }
+
+                it 'adds no error' do
+                  cpf_validator.validate_each(record, :document, document)
+
+                  expect(record.errors).to be_empty
+                end
+              end
             end
           end
         end
@@ -102,8 +170,8 @@ RSpec.describe BraDocumentValidation::CPFValidator do
       context 'and no custom message is given' do
         subject(:cpf_validator) { described_class.new(attributes: [:document], formatted: false) }
 
-        context 'but the document matches no CPF format' do
-          let(:document) { '123456700889' }
+        context 'but the document is nil' do
+          let(:document) { nil }
 
           it 'adds an invalid format error' do
             cpf_validator.validate_each(record, :document, document)
@@ -112,34 +180,68 @@ RSpec.describe BraDocumentValidation::CPFValidator do
           end
         end
 
-        context 'but the document has the formatted CPF format' do
-          let(:document) { '123.456.700-88' }
+        context 'and the document is informed' do
+          context 'but it matches no CPF or CNPJ format' do
+            let(:document) { '12345670088a' }
 
-          it 'adds an invalid format error' do
-            cpf_validator.validate_each(record, :document, document)
-
-            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
-          end
-        end
-
-        context 'and the document has the raw CPF format' do
-          context 'but its verification digit is invalid' do
-            let(:document) { '12345670089' }
-
-            it 'adds an invalid verification digit error' do
+            it 'adds an invalid format error' do
               cpf_validator.validate_each(record, :document, document)
 
-              expect(record.errors.details).to eq(document: [{ error: :invalid_verification_digit }])
+              expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
             end
           end
 
-          context 'and its verification digit is valid' do
-            let(:document) { '12345670088' }
+          context 'but it has the formatted CPF format' do
+            let(:document) { '123.456.700-88' }
 
-            it 'adds no error' do
+            it 'adds an invalid format error' do
               cpf_validator.validate_each(record, :document, document)
 
-              expect(record.errors).to be_empty
+              expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+            end
+          end
+
+          context 'but it has the raw CNPJ format' do
+            let(:document) { '32648824000169' }
+
+            it 'adds an invalid format error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+            end
+          end
+
+          context 'and it has the raw CPF format' do
+            context 'but its verification digit is invalid' do
+              let(:document) { '12345670089' }
+
+              it 'adds an invalid verification digit error' do
+                cpf_validator.validate_each(record, :document, document)
+
+                expect(record.errors.details).to eq(document: [{ error: :invalid_verification_digit }])
+              end
+            end
+
+            context 'and its verification digit is valid' do
+              context 'and it is a String' do
+                let(:document) { '12345670088' }
+
+                it 'adds no error' do
+                  cpf_validator.validate_each(record, :document, document)
+
+                  expect(record.errors).to be_empty
+                end
+              end
+
+              context 'and it is an Integer' do
+                let(:document) { 12_345_670_088 }
+
+                it 'adds no error' do
+                  cpf_validator.validate_each(record, :document, document)
+
+                  expect(record.errors).to be_empty
+                end
+              end
             end
           end
         end
@@ -148,8 +250,8 @@ RSpec.describe BraDocumentValidation::CPFValidator do
       context 'and a custom message is given' do
         subject(:cpf_validator) { described_class.new(attributes: [:document], formatted: false, message: :invalid) }
 
-        context 'but the document matches no CPF format' do
-          let(:document) { '12345670088a' }
+        context 'but the document is nil' do
+          let(:document) { nil }
 
           it 'adds the custom message error' do
             cpf_validator.validate_each(record, :document, document)
@@ -158,19 +260,9 @@ RSpec.describe BraDocumentValidation::CPFValidator do
           end
         end
 
-        context 'but the document has the formatted CPF format' do
-          let(:document) { '123.456.700-89' }
-
-          it 'adds the custom message error' do
-            cpf_validator.validate_each(record, :document, document)
-
-            expect(record.errors.details).to eq(document: [{ error: :invalid }])
-          end
-        end
-
-        context 'and the document has the raw CPF format' do
-          context 'but its verification digit is invalid' do
-            let(:document) { '12345670098' }
+        context 'and the document is informed' do
+          context 'but it matches no CPF or CNPJ format' do
+            let(:document) { '12345670088a' }
 
             it 'adds the custom message error' do
               cpf_validator.validate_each(record, :document, document)
@@ -179,13 +271,57 @@ RSpec.describe BraDocumentValidation::CPFValidator do
             end
           end
 
-          context 'and its verification digit is valid' do
-            let(:document) { '12345670088' }
+          context 'but it has the formatted CPF format' do
+            let(:document) { '123.456.700-88' }
 
-            it 'adds no error' do
+            it 'adds the custom message error' do
               cpf_validator.validate_each(record, :document, document)
 
-              expect(record.errors).to be_empty
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
+            end
+          end
+
+          context 'but it has the raw CNPJ format' do
+            let(:document) { '32648824000169' }
+
+            it 'adds the custom message error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
+            end
+          end
+
+          context 'and it has the raw CPF format' do
+            context 'but its verification digit is invalid' do
+              let(:document) { '12345670089' }
+
+              it 'adds the custom message error' do
+                cpf_validator.validate_each(record, :document, document)
+
+                expect(record.errors.details).to eq(document: [{ error: :invalid }])
+              end
+            end
+
+            context 'and its verification digit is valid' do
+              context 'and it is a String' do
+                let(:document) { '12345670088' }
+
+                it 'adds no error' do
+                  cpf_validator.validate_each(record, :document, document)
+
+                  expect(record.errors).to be_empty
+                end
+              end
+
+              context 'and it is an Integer' do
+                let(:document) { 12_345_670_088 }
+
+                it 'adds no error' do
+                  cpf_validator.validate_each(record, :document, document)
+
+                  expect(record.errors).to be_empty
+                end
+              end
             end
           end
         end
@@ -196,8 +332,8 @@ RSpec.describe BraDocumentValidation::CPFValidator do
       context 'and no custom message is given' do
         subject(:cpf_validator) { described_class.new(attributes: [:document], formatted: true) }
 
-        context 'but the document matches no CPF format' do
-          let(:document) { '123.4567.008-8' }
+        context 'but the document is nil' do
+          let(:document) { nil }
 
           it 'adds an invalid format error' do
             cpf_validator.validate_each(record, :document, document)
@@ -206,34 +342,56 @@ RSpec.describe BraDocumentValidation::CPFValidator do
           end
         end
 
-        context 'but the document has the raw CPF format' do
-          let(:document) { '12345670088' }
+        context 'and the document is informed' do
+          context 'but it matches no CPF or CNPJ format' do
+            let(:document) { '123.4567.008-8' }
 
-          it 'adds an invalid format error' do
-            cpf_validator.validate_each(record, :document, document)
-
-            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
-          end
-        end
-
-        context 'and the document has the formatted CPF format' do
-          context 'but its verification digit is invalid' do
-            let(:document) { '123.456.700-98' }
-
-            it 'adds an invalid verification digit error' do
+            it 'adds an invalid format error' do
               cpf_validator.validate_each(record, :document, document)
 
-              expect(record.errors.details).to eq(document: [{ error: :invalid_verification_digit }])
+              expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
             end
           end
 
-          context 'and its verification digit is valid' do
-            let(:document) { '123.456.700-88' }
+          context 'but it has the raw CPF format' do
+            let(:document) { '12345670088' }
 
-            it 'adds no error' do
+            it 'adds an invalid format error' do
               cpf_validator.validate_each(record, :document, document)
 
-              expect(record.errors).to be_empty
+              expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+            end
+          end
+
+          context 'but it has the formatted CNPJ format' do
+            let(:document) { '32.648.824/0001-69' }
+
+            it 'adds an invalid format error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+            end
+          end
+
+          context 'and it has the formatted CPF format' do
+            context 'but its verification digit is invalid' do
+              let(:document) { '123.456.700-89' }
+
+              it 'adds an invalid verification digit error' do
+                cpf_validator.validate_each(record, :document, document)
+
+                expect(record.errors.details).to eq(document: [{ error: :invalid_verification_digit }])
+              end
+            end
+
+            context 'and its verification digit is valid' do
+              let(:document) { '123.456.700-88' }
+
+              it 'adds no error' do
+                cpf_validator.validate_each(record, :document, document)
+
+                expect(record.errors).to be_empty
+              end
             end
           end
         end
@@ -242,8 +400,8 @@ RSpec.describe BraDocumentValidation::CPFValidator do
       context 'and a custom message is given' do
         subject(:cpf_validator) { described_class.new(attributes: [:document], formatted: true, message: :invalid) }
 
-        context 'but the document matches no CPF format' do
-          let(:document) { '123.4567.008-8' }
+        context 'but the document is nil' do
+          let(:document) { nil }
 
           it 'adds the custom message error' do
             cpf_validator.validate_each(record, :document, document)
@@ -252,19 +410,9 @@ RSpec.describe BraDocumentValidation::CPFValidator do
           end
         end
 
-        context 'but the document has the raw CPF format' do
-          let(:document) { '12345670089' }
-
-          it 'adds the custom message error' do
-            cpf_validator.validate_each(record, :document, document)
-
-            expect(record.errors.details).to eq(document: [{ error: :invalid }])
-          end
-        end
-
-        context 'and the document has the formatted CPF format' do
-          context 'but its verification digit is invalid' do
-            let(:document) { '123.456.700-89' }
+        context 'and the document is informed' do
+          context 'but it matches no CPF or CNPJ format' do
+            let(:document) { '123.4567.008-8' }
 
             it 'adds the custom message error' do
               cpf_validator.validate_each(record, :document, document)
@@ -273,13 +421,183 @@ RSpec.describe BraDocumentValidation::CPFValidator do
             end
           end
 
-          context 'and its verification digit is valid' do
-            let(:document) { '123.456.700-88' }
+          context 'but it has the raw CPF format' do
+            let(:document) { '12345670088' }
 
-            it 'adds no error' do
+            it 'adds the custom message error' do
               cpf_validator.validate_each(record, :document, document)
 
-              expect(record.errors).to be_empty
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
+            end
+          end
+
+          context 'but it has the formatted CNPJ format' do
+            let(:document) { '32.648.824/0001-69' }
+
+            it 'adds the custom message error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
+            end
+          end
+
+          context 'and it has the formatted CPF format' do
+            context 'but its verification digit is invalid' do
+              let(:document) { '123.456.700-89' }
+
+              it 'adds the custom message error' do
+                cpf_validator.validate_each(record, :document, document)
+
+                expect(record.errors.details).to eq(document: [{ error: :invalid }])
+              end
+            end
+
+            context 'and its verification digit is valid' do
+              let(:document) { '123.456.700-88' }
+
+              it 'adds no error' do
+                cpf_validator.validate_each(record, :document, document)
+
+                expect(record.errors).to be_empty
+              end
+            end
+          end
+        end
+      end
+    end
+
+    context 'when the formatted option is a truthy value other than true' do
+      context 'and no custom message is given' do
+        subject(:cpf_validator) { described_class.new(attributes: [:document], formatted: 'no') }
+
+        context 'but the document is nil' do
+          let(:document) { nil }
+
+          it 'adds an invalid format error' do
+            cpf_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+          end
+        end
+
+        context 'and the document is informed' do
+          context 'but it matches no CPF or CNPJ format' do
+            let(:document) { '123.4567.008-8' }
+
+            it 'adds an invalid format error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+            end
+          end
+
+          context 'but it has the raw CPF format' do
+            let(:document) { '12345670088' }
+
+            it 'adds an invalid format error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+            end
+          end
+
+          context 'but it has the formatted CNPJ format' do
+            let(:document) { '32.648.824/0001-69' }
+
+            it 'adds an invalid format error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid_format }])
+            end
+          end
+
+          context 'and it has the formatted CPF format' do
+            context 'but its verification digit is invalid' do
+              let(:document) { '123.456.700-89' }
+
+              it 'adds an invalid verification digit error' do
+                cpf_validator.validate_each(record, :document, document)
+
+                expect(record.errors.details).to eq(document: [{ error: :invalid_verification_digit }])
+              end
+            end
+
+            context 'and its verification digit is valid' do
+              let(:document) { '123.456.700-88' }
+
+              it 'adds no error' do
+                cpf_validator.validate_each(record, :document, document)
+
+                expect(record.errors).to be_empty
+              end
+            end
+          end
+        end
+      end
+
+      context 'and a custom message is given' do
+        subject(:cpf_validator) { described_class.new(attributes: [:document], formatted: 'no', message: :invalid) }
+
+        context 'but the document is nil' do
+          let(:document) { nil }
+
+          it 'adds the custom message error' do
+            cpf_validator.validate_each(record, :document, document)
+
+            expect(record.errors.details).to eq(document: [{ error: :invalid }])
+          end
+        end
+
+        context 'and the document is informed' do
+          context 'but it matches no CPF or CNPJ format' do
+            let(:document) { '123.4567.008-8' }
+
+            it 'adds the custom message error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
+            end
+          end
+
+          context 'but it has the raw CPF format' do
+            let(:document) { '12345670088' }
+
+            it 'adds the custom message error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
+            end
+          end
+
+          context 'but it has the formatted CNPJ format' do
+            let(:document) { '32.648.824/0001-69' }
+
+            it 'adds the custom message error' do
+              cpf_validator.validate_each(record, :document, document)
+
+              expect(record.errors.details).to eq(document: [{ error: :invalid }])
+            end
+          end
+
+          context 'and it has the formatted CPF format' do
+            context 'but its verification digit is invalid' do
+              let(:document) { '123.456.700-89' }
+
+              it 'adds the custom message error' do
+                cpf_validator.validate_each(record, :document, document)
+
+                expect(record.errors.details).to eq(document: [{ error: :invalid }])
+              end
+            end
+
+            context 'and its verification digit is valid' do
+              let(:document) { '123.456.700-88' }
+
+              it 'adds no error' do
+                cpf_validator.validate_each(record, :document, document)
+
+                expect(record.errors).to be_empty
+              end
             end
           end
         end
