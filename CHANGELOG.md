@@ -9,13 +9,13 @@ This project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html
 
 ### Features
 
-* find the validators without configuring the CPF and CNPJ acronyms ([#52](https://github.com/bvicenzo/bra_document_validation/issues/52)) ([77f1502](https://github.com/bvicenzo/bra_document_validation/commit/77f1502637ab6fabce48795dbddc5bf913151154)), refs [#46](https://github.com/bvicenzo/bra_document_validation/issues/46)
+* find the validators without configuring the CPF and CNPJ acronyms ([#52](https://github.com/bvicenzo/bra_document_validation/pull/52)) ([77f1502](https://github.com/bvicenzo/bra_document_validation/commit/77f1502637ab6fabce48795dbddc5bf913151154)), refs [#46](https://github.com/bvicenzo/bra_document_validation/issues/46)
 
 
 ### Bug Fixes
 
-* fall back to the default error when the message option is nil ([#51](https://github.com/bvicenzo/bra_document_validation/issues/51)) ([6f62687](https://github.com/bvicenzo/bra_document_validation/commit/6f62687bb55c8eaf71e53454d2b06287aace5bf8)), refs [#46](https://github.com/bvicenzo/bra_document_validation/issues/46)
-* reject alphanumeric CNPJs with an invalid digit in the CPF or CNPJ validator ([#49](https://github.com/bvicenzo/bra_document_validation/issues/49)) ([e15468d](https://github.com/bvicenzo/bra_document_validation/commit/e15468d62b7e032bf4e9ebfe8402ac6e8ed19da7)), refs [#46](https://github.com/bvicenzo/bra_document_validation/issues/46)
+* fall back to the default error when the message option is nil ([#51](https://github.com/bvicenzo/bra_document_validation/pull/51)) ([6f62687](https://github.com/bvicenzo/bra_document_validation/commit/6f62687bb55c8eaf71e53454d2b06287aace5bf8)), refs [#46](https://github.com/bvicenzo/bra_document_validation/issues/46)
+* reject alphanumeric CNPJs with an invalid digit in the CPF or CNPJ validator ([#49](https://github.com/bvicenzo/bra_document_validation/pull/49)) ([e15468d](https://github.com/bvicenzo/bra_document_validation/commit/e15468d62b7e032bf4e9ebfe8402ac6e8ed19da7)), refs [#46](https://github.com/bvicenzo/bra_document_validation/issues/46)
 
 ## [1.1.1](https://github.com/bvicenzo/bra_document_validation/compare/v1.1.0...v1.1.1) (2026-12-01)
 
